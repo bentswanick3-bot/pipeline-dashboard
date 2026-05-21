@@ -42,7 +42,7 @@ export default function DealTable({ deals }) {
                 <td className="px-4 py-3 font-medium text-slate-900 max-w-[160px] truncate" title={deal.account}>
                   {deal.account || '—'}
                 </td>
-                <td className="px-4 py-3 text-slate-700 max-w-[200px] truncate" title={deal.oppName}>
+                <td className="px-4 py-3 text-slate-700 min-w-[200px]">
                   {deal.oppName || '—'}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
@@ -57,7 +57,7 @@ export default function DealTable({ deals }) {
                 <td className="px-4 py-3 text-slate-400 font-mono text-xs whitespace-nowrap">
                   {deal.dealId || '—'}
                 </td>
-                <td className="px-4 py-3 text-slate-600 max-w-[220px] truncate" title={deal.nextStep}>
+                <td className="px-4 py-3 text-slate-600 min-w-[220px]">
                   {deal.nextStep || '—'}
                 </td>
               </tr>
