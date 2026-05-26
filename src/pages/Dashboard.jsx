@@ -3,7 +3,7 @@ import FileUpload from '../components/FileUpload'
 import MetricCard from '../components/MetricCard'
 import RepCard from '../components/RepCard'
 import { formatDateLabel, getLast7DaysRange } from '../utils/dateUtils'
-import { parseFile, filterLast7Days, filterByReps, groupByRep, computeMetrics } from '../utils/parseData'
+import { parseFile, filterByReps, groupByRep, computeMetrics } from '../utils/parseData'
 
 export default function Dashboard({ data, onDataLoad }) {
   const fileInputRef = useRef(null)
@@ -11,16 +11,13 @@ export default function Dashboard({ data, onDataLoad }) {
   async function handleFile(file) {
     try {
       const rows = await parseFile(file)
-      const filtered = filterLast7Days(filterByReps(rows))
+      const filtered = filterByReps(rows)
       onDataLoad({ rows: filtered, fileName: file.name })
     } catch (err) {
       console.error(err)
       alert('Failed to parse file. Please check the format and try again.')
     }
   }
-
-  const { start, end } = getLast7DaysRange()
-  const weekLabel = `${formatDateLabel(start)} – ${formatDateLabel(end)}`
 
   if (!data) {
     return (
@@ -36,9 +33,6 @@ export default function Dashboard({ data, onDataLoad }) {
             <p className="text-slate-500 text-sm mt-1">Upload your pipeline export to get started</p>
           </div>
           <FileUpload onFile={handleFile} />
-          <p className="text-center text-xs text-slate-400 mt-4">
-            Showing deals from <span className="font-medium">{weekLabel}</span>
-          </p>
         </div>
       </div>
     )
@@ -47,6 +41,11 @@ export default function Dashboard({ data, onDataLoad }) {
   const { rows, fileName } = data
   const metrics = computeMetrics(rows)
   const byRep = groupByRep(rows)
+
+  const allDates = rows.map(r => r.createdDate).filter(Boolean).sort((a, b) => a - b)
+  const dateLabel = allDates.length
+    ? `${formatDateLabel(allDates[0])} – ${formatDateLabel(allDates[allDates.length - 1])}`
+    : fileName
 
   return (
     <div className="min-h-screen px-4 py-8 max-w-7xl mx-auto">
@@ -62,7 +61,7 @@ export default function Dashboard({ data, onDataLoad }) {
             <h1 className="text-xl font-bold text-slate-900">Pipeline Dashboard</h1>
           </div>
           <p className="text-sm text-slate-400">
-            Week of <span className="font-medium text-slate-600">{weekLabel}</span>
+            <span className="font-medium text-slate-600">{dateLabel}</span>
           </p>
         </div>
         <button

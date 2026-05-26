@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import Avatar from '../components/Avatar'
 import DealTable from '../components/DealTable'
 import { groupByRep } from '../utils/parseData'
-import { formatDateLabel, getLast7DaysRange } from '../utils/dateUtils'
+import { formatDateLabel } from '../utils/dateUtils'
 
 const ALL_STAGES = [
   { key: 'all',               label: 'All Deals' },
@@ -37,8 +37,10 @@ export default function RepDetail({ data }) {
   const byRep = groupByRep(data.rows)
   const deals = byRep[repName] || []
 
-  const { start, end } = getLast7DaysRange()
-  const weekLabel = `${formatDateLabel(start)} – ${formatDateLabel(end)}`
+  const allDates = deals.map(d => d.createdDate).filter(Boolean).sort((a, b) => a - b)
+  const weekLabel = allDates.length
+    ? `${formatDateLabel(allDates[0])} – ${formatDateLabel(allDates[allDates.length - 1])}`
+    : 'this period'
 
   const presentStages = new Set(deals.map(d => d.stage.toLowerCase()))
   const visibleTabs = ALL_STAGES.filter(s => s.key === 'all' || presentStages.has(s.key))
