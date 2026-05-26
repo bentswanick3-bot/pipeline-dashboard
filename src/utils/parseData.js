@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx'
-import { parseDate, getLast7DaysRange, REPS } from './dateUtils'
+import { parseDate, getCurrentPeriodRange, REPS } from './dateUtils'
 
 const COL_MAP = {
   owner: ['opportunity owner', 'owner', 'rep'],
@@ -73,8 +73,8 @@ export function parseFile(file) {
   })
 }
 
-export function filterLast7Days(rows, referenceDate = new Date()) {
-  const { start, end } = getLast7DaysRange(referenceDate)
+export function filterCurrentPeriod(rows, referenceDate = new Date()) {
+  const { start, end } = getCurrentPeriodRange(referenceDate)
   return rows.filter(row => {
     if (!row.createdDate) return false
     return row.createdDate >= start && row.createdDate <= end

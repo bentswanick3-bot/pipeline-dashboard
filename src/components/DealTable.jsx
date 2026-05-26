@@ -11,7 +11,7 @@ const COLUMNS = [
   { key: 'nextStep',    label: 'Next Step' },
 ]
 
-export default function DealTable({ deals }) {
+export default function DealTable({ deals, showOwner = false }) {
   if (!deals.length) {
     return (
       <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
@@ -26,6 +26,9 @@ export default function DealTable({ deals }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50">
+              {showOwner && (
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Rep</th>
+              )}
               {COLUMNS.map(col => (
                 <th
                   key={col.key}
@@ -39,6 +42,9 @@ export default function DealTable({ deals }) {
           <tbody className="divide-y divide-slate-100">
             {deals.map((deal, i) => (
               <tr key={deal.id ?? i} className="hover:bg-slate-50 transition-colors">
+                {showOwner && (
+                  <td className="px-4 py-3 text-slate-500 text-xs whitespace-nowrap">{deal.owner.split(' ')[0]}</td>
+                )}
                 <td className="px-4 py-3 font-medium text-slate-900 max-w-[160px] truncate" title={deal.account}>
                   {deal.account || '—'}
                 </td>

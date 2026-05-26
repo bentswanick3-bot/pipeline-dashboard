@@ -2,8 +2,9 @@ import { useRef } from 'react'
 import FileUpload from '../components/FileUpload'
 import MetricCard from '../components/MetricCard'
 import RepCard from '../components/RepCard'
-import { formatDateLabel, getLast7DaysRange } from '../utils/dateUtils'
-import { parseFile, filterByReps, groupByRep, computeMetrics } from '../utils/parseData'
+import PodCard from '../components/PodCard'
+import { formatDateLabel, getCurrentPeriodRange, PODS, SOLO_REPS } from '../utils/dateUtils'
+import { parseFile, filterCurrentPeriod, filterByReps, groupByRep, computeMetrics } from '../utils/parseData'
 
 export default function Dashboard({ data, onDataLoad }) {
   const fileInputRef = useRef(null)
@@ -11,13 +12,16 @@ export default function Dashboard({ data, onDataLoad }) {
   async function handleFile(file) {
     try {
       const rows = await parseFile(file)
-      const filtered = filterByReps(rows)
+      const filtered = filterCurrentPeriod(filterByReps(rows))
       onDataLoad({ rows: filtered, fileName: file.name })
     } catch (err) {
       console.error(err)
       alert('Failed to parse file. Please check the format and try again.')
     }
   }
+
+  const { start, end } = getCurrentPeriodRange()
+  const periodLabel = `${formatDateLabel(start)} – ${formatDateLabel(end)}`
 
   if (!data) {
     return (
@@ -33,6 +37,9 @@ export default function Dashboard({ data, onDataLoad }) {
             <p className="text-slate-500 text-sm mt-1">Upload your pipeline export to get started</p>
           </div>
           <FileUpload onFile={handleFile} />
+          <p className="text-center text-xs text-slate-400 mt-4">
+            Showing deals from <span className="font-medium">{periodLabel}</span>
+          </p>
         </div>
       </div>
     )
@@ -41,11 +48,6 @@ export default function Dashboard({ data, onDataLoad }) {
   const { rows, fileName } = data
   const metrics = computeMetrics(rows)
   const byRep = groupByRep(rows)
-
-  const allDates = rows.map(r => r.createdDate).filter(Boolean).sort((a, b) => a - b)
-  const dateLabel = allDates.length
-    ? `${formatDateLabel(allDates[0])} – ${formatDateLabel(allDates[allDates.length - 1])}`
-    : fileName
 
   return (
     <div className="min-h-screen px-4 py-8 max-w-7xl mx-auto">
@@ -61,7 +63,7 @@ export default function Dashboard({ data, onDataLoad }) {
             <h1 className="text-xl font-bold text-slate-900">Pipeline Dashboard</h1>
           </div>
           <p className="text-sm text-slate-400">
-            <span className="font-medium text-slate-600">{dateLabel}</span>
+            <span className="font-medium text-slate-600">{periodLabel}</span>
           </p>
         </div>
         <button
@@ -84,19 +86,22 @@ export default function Dashboard({ data, onDataLoad }) {
 
       {/* Metric cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <MetricCard label="New Opps Created" value={metrics.totalOpps} accent="blue" />
-        <MetricCard label="Wins" value={metrics.wins} accent="green" />
-        <MetricCard label="Contracts Signed" value={metrics.contractSigned} accent="purple" />
-        <MetricCard label="Losses" value={metrics.losses} accent="red" />
+        <MetricCard label="New Opps Created"  value={metrics.totalOpps}      accent="blue" />
+        <MetricCard label="Wins"              value={metrics.wins}           accent="green" />
+        <MetricCard label="Contracts Signed"  value={metrics.contractSigned} accent="purple" />
+        <MetricCard label="Losses"            value={metrics.losses}         accent="red" />
       </div>
 
-      {/* Rep cards */}
+      {/* Team overview */}
       <div className="mb-3">
         <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Team Overview</h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Object.entries(byRep).map(([rep, deals]) => (
-          <RepCard key={rep} name={rep} deals={deals} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+        {PODS.map(pod => (
+          <PodCard key={pod.id} pod={pod} dealsByRep={byRep} />
+        ))}
+        {SOLO_REPS.map(rep => (
+          <RepCard key={rep} name={rep} deals={byRep[rep] || []} />
         ))}
       </div>
     </div>

@@ -7,17 +7,19 @@ export const REPS = [
   'Sarah Hoffman',
 ]
 
-/**
- * Parse a date string in M/D/YYYY, M/D/YY, or ISO formats.
- * Returns a Date object or null if unparseable.
- */
+export const PODS = [
+  { id: 'cate-carmel', name: 'Cate & Carmel', reps: ['Cate Steigerwald', 'Carmel Gonen'] },
+  { id: 'sarah-cole',  name: 'Sarah & Cole',  reps: ['Sarah Hoffman', 'Cole Rogers'] },
+]
+
+export const SOLO_REPS = ['Julia Kubie', 'Shannon Mckenna']
+
 export function parseDate(raw) {
   if (!raw) return null
   if (raw instanceof Date) return raw
 
   const s = String(raw).trim()
 
-  // M/D/YYYY or M/D/YY
   const mdyMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/)
   if (mdyMatch) {
     let [, m, d, y] = mdyMatch
@@ -25,25 +27,19 @@ export function parseDate(raw) {
     return new Date(parseInt(y), parseInt(m) - 1, parseInt(d))
   }
 
-  // Numeric serial (Excel date serial)
   if (/^\d+(\.\d+)?$/.test(s)) {
     const serial = parseFloat(s)
-    // Excel epoch: Jan 1 1900 = serial 1 (with the 1900 leap year bug)
     const date = new Date(Date.UTC(1899, 11, 30) + serial * 86400000)
     return date
   }
 
-  // ISO or other parseable
   const d = new Date(s)
   return isNaN(d.getTime()) ? null : d
 }
 
-/**
- * Return the Monday and Sunday of the week containing `date`.
- */
 export function getWeekRange(date) {
   const d = new Date(date)
-  const day = d.getDay() // 0 Sun … 6 Sat
+  const day = d.getDay()
   const diffToMon = (day === 0 ? -6 : 1 - day)
   const monday = new Date(d)
   monday.setDate(d.getDate() + diffToMon)
@@ -54,10 +50,23 @@ export function getWeekRange(date) {
   return { monday, sunday }
 }
 
-/**
- * Return Monday–Sunday range for the last 7 calendar days from today.
- * "Last 7 days" = today and the 6 days before today.
- */
+// Monday of the previous week through end of today.
+// e.g. today = Mon May 26 → start = Mon May 19, end = May 26 23:59
+// e.g. today = Wed May 28 → start = Mon May 19, end = May 28 23:59
+export function getCurrentPeriodRange(referenceDate = new Date()) {
+  const d = new Date(referenceDate)
+  const day = d.getDay()
+  const diffToMon = day === 0 ? -6 : 1 - day
+  const thisMonday = new Date(d)
+  thisMonday.setDate(d.getDate() + diffToMon)
+  thisMonday.setHours(0, 0, 0, 0)
+  const prevMonday = new Date(thisMonday)
+  prevMonday.setDate(thisMonday.getDate() - 7)
+  const end = new Date(d)
+  end.setHours(23, 59, 59, 999)
+  return { start: prevMonday, end }
+}
+
 export function getLast7DaysRange(referenceDate = new Date()) {
   const end = new Date(referenceDate)
   end.setHours(23, 59, 59, 999)
